@@ -48,7 +48,7 @@ export class ProductsService {
       }),
       this.prisma.product.count({ where }),
     ]);
-    return { data, meta: { page, limit, total, totalPages: Math.ceil(total / limit) } };
+    return { data, meta: { page, limit, total, totalPages: Math.ceil(total / (limit ?? 20)) } };
   }
 
   async findOne(idOrSlug: string) {
@@ -62,8 +62,8 @@ export class ProductsService {
 
   async update(id: string, dto: UpdateProductDto) {
     await this.findOne(id);
-    if (dto.name) dto.slug = this.generateSlug(dto.name);
-    return this.prisma.product.update({ where: { id }, data: dto });
+    if (dto.name) (dto as any).slug = this.generateSlug(dto.name);
+    return this.prisma.product.update({ where: { id }, data: dto as any });
   }
 
   async remove(id: string) {

@@ -9,7 +9,7 @@ export class HealthService {
     const start = Date.now();
     let dbStatus = 'ok';
     try {
-      await this.prisma.$queryRaw\`SELECT 1\`;
+      await this.prisma.$queryRaw`SELECT 1`;
     } catch (e) {
       dbStatus = 'error';
     }

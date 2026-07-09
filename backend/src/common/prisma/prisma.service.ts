@@ -21,8 +21,8 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
 
   async cleanDatabase() {
     if (process.env.NODE_ENV !== 'production') {
-      const tablenames = await this.$queryRaw\`SELECT tablename FROM pg_tables WHERE schemaname='public'\`;
-      for (const { tablename } of tablenames) {
+      const tablenames = await this.$queryRaw`SELECT tablename FROM pg_tables WHERE schemaname='public'`;
+      for (const { tablename } of tablenames as { tablename: string }[]) {
         if (tablename !== '_prisma_migrations') {
           try { await this.$executeRawUnsafe(`TRUNCATE TABLE "public"."${tablename}" CASCADE;`); } catch (e) { console.error(e); }
         }

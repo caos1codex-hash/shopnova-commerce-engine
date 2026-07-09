@@ -36,7 +36,7 @@ export class UsersService {
       this.prisma.user.count({ where }),
     ]);
 
-    return { data, meta: { page, limit, total, totalPages: Math.ceil(total / limit) } };
+    return { data, meta: { page, limit, total, totalPages: Math.ceil(total / (limit ?? 20)) } };
   }
 
   async findOne(id: string) {
@@ -93,7 +93,7 @@ export class UsersService {
       }),
       this.prisma.order.count({ where: { userId } }),
     ]);
-    return { data, meta: { page, limit, total, totalPages: Math.ceil(total / limit) } };
+    return { data, meta: { page, limit, total, totalPages: Math.ceil(total / (limit ?? 20)) } };
   }
 
   async getAddresses(userId: string) {

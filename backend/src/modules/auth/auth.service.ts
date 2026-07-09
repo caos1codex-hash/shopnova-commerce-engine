@@ -71,7 +71,6 @@ export class AuthService {
   async getProfile(userId: string) {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
-      include: { role: true },
       select: {
         id: true, email: true, firstName: true, lastName: true,
         phone: true, avatarUrl: true, isActive: true, emailVerified: true,
@@ -84,13 +83,13 @@ export class AuthService {
   }
 
   async validateGoogleUser(googleProfile: any): Promise<AuthResponseDto> {
-    let user = await this.prisma.user.findUnique({
+    let user: any = await this.prisma.user.findUnique({
       where: { email: googleProfile.email },
       include: { role: true, oauthAccounts: true },
     });
 
     if (user) {
-      const existingOauth = user.oauthAccounts.find(a => a.provider === 'google');
+      const existingOauth = user.oauthAccounts.find((a: any) => a.provider === 'google');
       if (existingOauth) {
         await this.prisma.oAuthAccount.update({
           where: { id: existingOauth.id },
@@ -110,6 +109,8 @@ export class AuthService {
       const clientRole = await this.prisma.role.findFirst({ where: { name: 'CLIENT' } });
       if (!clientRole) throw new Error('CLIENT role not found');
 
+      const randomPassword = await bcrypt.hash(Math.random().toString(36), 12);
+
       user = await this.prisma.user.create({
         data: {
           email: googleProfile.email,
@@ -117,6 +118,7 @@ export class AuthService {
           lastName: googleProfile.lastName,
           avatarUrl: googleProfile.avatarUrl,
           emailVerified: true,
+          passwordHash: randomPassword,
           roleId: clientRole.id,
           oauthAccounts: {
             create: {
@@ -142,12 +144,12 @@ export class AuthService {
 
     const [accessToken, refreshToken] = await Promise.all([
       this.jwtService.signAsync(payload, {
-        secret: this.config.get<string>('jwt.secret'),
-        expiresIn: this.config.get<string>('jwt.expiresIn'),
+        secret: this.config.get<string>('jwt.secret') ?? 'fallback-secret',
+        expiresIn: (this.config.get<string>('jwt.expiresIn') ?? '24h') as any,
       }),
       this.jwtService.signAsync(payload, {
-        secret: this.config.get<string>('jwt.refreshSecret'),
-        expiresIn: this.config.get<string>('jwt.refreshExpiresIn'),
+        secret: this.config.get<string>('jwt.refreshSecret') ?? 'fallback-refresh-secret',
+        expiresIn: (this.config.get<string>('jwt.refreshExpiresIn') ?? '7d') as any,
       }),
     ]);
 

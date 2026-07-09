@@ -7,9 +7,9 @@ import { ConfigService } from '@nestjs/config';
 export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
   constructor(configService: ConfigService) {
     super({
-      clientID: configService.get<string>('google.clientId'),
-      clientSecret: configService.get<string>('google.clientSecret'),
-      callbackURL: configService.get<string>('google.callbackUrl'),
+      clientID: configService.get<string>('google.clientId') ?? '',
+      clientSecret: configService.get<string>('google.clientSecret') ?? '',
+      callbackURL: configService.get<string>('google.callbackUrl') ?? '',
       scope: ['email', 'profile'],
     });
   }

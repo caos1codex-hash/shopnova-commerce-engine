@@ -17,7 +17,8 @@ export function useApi<T = any>() {
   const get = useCallback(async (url: string, params?: any) => {
     setState((s) => ({ ...s, loading: true, error: null }));
     try {
-      const data = await api.get(url, { params });
+      const res = await api.get(url, { params });
+      const data = res as unknown as T;
       setState({ data, loading: false, error: null });
       return data;
     } catch (error: any) {
@@ -29,7 +30,8 @@ export function useApi<T = any>() {
   const post = useCallback(async (url: string, body?: any) => {
     setState((s) => ({ ...s, loading: true, error: null }));
     try {
-      const data = await api.post(url, body);
+      const res = await api.post(url, body);
+      const data = res as unknown as T;
       setState({ data, loading: false, error: null });
       return data;
     } catch (error: any) {
@@ -41,7 +43,8 @@ export function useApi<T = any>() {
   const put = useCallback(async (url: string, body?: any) => {
     setState((s) => ({ ...s, loading: true, error: null }));
     try {
-      const data = await api.put(url, body);
+      const res = await api.put(url, body);
+      const data = res as unknown as T;
       setState({ data, loading: false, error: null });
       return data;
     } catch (error: any) {

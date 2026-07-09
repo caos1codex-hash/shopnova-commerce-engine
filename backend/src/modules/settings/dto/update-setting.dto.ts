@@ -14,6 +14,6 @@ export class UpdateSettingDto {
 }
 
 export class BulkUpdateSettingDto {
-  @ApiProperty({ type: [{ key: String, value: String }] })
+  @ApiProperty({ type: [Object], example: [{ key: 'store_name', value: 'My Store' }] })
   settings: { key: string; value: string }[];
 }

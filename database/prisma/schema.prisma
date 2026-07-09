@@ -154,6 +154,7 @@ model Address {
   phone     String?
   userId    String  @map("user_id")
   user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  orders    Order[]
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
   @@map("addresses")
@@ -210,6 +211,7 @@ model Product {
   variants        ProductVariant[]
   reviews         Review[]
   orderItems      OrderItem[]
+  cartItems       CartItem[]
   createdAt       DateTime      @default(now()) @map("created_at")
   updatedAt       DateTime      @updatedAt @map("updated_at")
   @@index([categoryId])
@@ -248,6 +250,7 @@ model ProductVariant {
   productId    String  @map("product_id")
   product      Product @relation(fields: [productId], references: [id], onDelete: Cascade)
   orderItems   OrderItem[]
+  cartItems    CartItem[]
   createdAt    DateTime @default(now()) @map("created_at")
   updatedAt    DateTime @updatedAt @map("updated_at")
   @@map("product_variants")

@@ -35,7 +35,7 @@ export class OrdersService {
           ? (await tx.productVariant.findUniqueOrThrow({ where: { id: item.variantId } })).price
           : product.basePrice;
 
-        const totalPrice = unitPrice * item.quantity;
+        const totalPrice = Number(unitPrice) * item.quantity;
         subtotal += totalPrice;
 
         orderItems.push({
@@ -108,7 +108,7 @@ export class OrdersService {
       }),
       this.prisma.order.count({ where }),
     ]);
-    return { data, meta: { page, limit, total, totalPages: Math.ceil(total / limit) } };
+    return { data, meta: { page, limit, total, totalPages: Math.ceil(total / (limit ?? 20)) } };
   }
 
   async findOne(orderNumber: string) {

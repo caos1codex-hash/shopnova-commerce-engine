@@ -39,8 +39,8 @@ export class CategoriesService {
 
   async update(id: string, dto: UpdateCategoryDto) {
     await this.findOne(id);
-    if (dto.name) dto.slug = this.generateSlug(dto.name);
-    return this.prisma.category.update({ where: { id }, data: dto });
+    if (dto.name) (dto as any).slug = this.generateSlug(dto.name);
+    return this.prisma.category.update({ where: { id }, data: dto as any });
   }
 
   async remove(id: string) {

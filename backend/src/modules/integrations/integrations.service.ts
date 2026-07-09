@@ -64,6 +64,6 @@ export class IntegrationsService {
       }),
       this.prisma.externalProduct.count({ where: { integrationId: id } }),
     ]);
-    return { data, meta: { page, limit, total, totalPages: Math.ceil(total / limit) } };
+    return { data, meta: { page, limit, total, totalPages: Math.ceil(total / (limit ?? 20)) } };
   }
 }
