@@ -16,6 +16,23 @@ Inspired by Amazon, Shopify, and Magento — but built with cutting-edge technol
 | Containerization | Docker, Docker Compose |
 | CI/CD | GitHub Actions |
 
+## Features (Sprint 1.3)
+
+- **Professional Auth** — Login/Register wired to backend, Google OAuth, JWT with sessions in DB
+- **User Sessions** — Track active sessions per user, device detection, revoke individual or all
+- **Email Verification** — Token-based system (24h expiry), auto-activate on verify
+- **Password Recovery** — Forgot/reset flow with 1h tokens, single-use, audit logged
+- **Password Policy** — Min 8 chars, uppercase+lowercase+digit, bcrypt 12 rounds
+- **User Status** — ACTIVE, INACTIVE, BLOCKED, PENDING_VERIFICATION with full lifecycle
+- **Change Password** — Current password verification, all sessions invalidated
+- **Auth Components** — AuthCard, GlassInput, GoogleLoginButton, ProfileCard, SecurityCard
+- **Profile Page** — `/profile` with edit, security, session management
+- **Admin User Management** — `/admin/users` with search, block, activate, audit history
+- **Developer User Tools** — `/developer/users` with stats, auth logs, status distribution
+- **Forgot Password Page** — `/auth/forgot-password` with email form
+- **Full Auth Audit** — 15+ audit actions (register, login, failed login, block, verify, etc.)
+- **Soft Delete** — Users soft-deleted with deletedAt timestamp
+
 ## Features (Sprint 1.2)
 
 - **Granular RBAC** — 37 permissions across 12 modules, role-permission pivote table

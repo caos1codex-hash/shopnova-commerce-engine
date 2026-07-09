@@ -1,32 +1,73 @@
+"use client";
+
+import { useState } from "react";
+import { AuthCard, GlassInput, GoogleLoginButton } from "@/components/auth";
+import { GlassButton } from "@/components/ui";
+import { useAuthStore } from "@/stores/auth.store";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import api from "@/lib/api";
+
 export default function RegisterPage() {
+  const [form, setForm] = useState({ firstName: "", lastName: "", email: "", password: "", phone: "" });
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const setAuth = useAuthStore((s) => s.setAuth);
+  const router = useRouter();
+
+  const update = (field: string) => (e: React.ChangeEvent<HTMLInputElement>) =>
+    setForm((prev) => ({ ...prev, [field]: e.target.value }));
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError("");
+    setLoading(true);
+    try {
+      const res = await api.post("/auth/register", form);
+      const data = res.data?.data || res.data;
+      setAuth(data.user, data.accessToken);
+      localStorage.setItem("refreshToken", data.refreshToken);
+      router.push("/");
+    } catch (err: any) {
+      setError(err.response?.data?.message || "Error al registrarse");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
-    <div className="min-h-[80vh] flex items-center justify-center px-6">
-      <div className="glass rounded-[var(--radius-xl)] p-8 w-full max-w-md">
-        <h1 className="text-2xl font-bold text-center mb-6 gradient-text">Crear Cuenta</h1>
-        <form className="space-y-4">
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-sm text-[var(--text-secondary)] mb-1">Nombre</label>
-              <input type="text" className="w-full px-4 py-2.5 rounded-[var(--radius-md)] bg-[var(--glass-bg)] border border-[var(--glass-border)] text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-primary)]" />
-            </div>
-            <div>
-              <label className="block text-sm text-[var(--text-secondary)] mb-1">Apellido</label>
-              <input type="text" className="w-full px-4 py-2.5 rounded-[var(--radius-md)] bg-[var(--glass-bg)] border border-[var(--glass-border)] text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-primary)]" />
-            </div>
+    <AuthCard title="Crear Cuenta" subtitle="Unete a ShopNova">
+      <form onSubmit={handleSubmit} className="space-y-4">
+        {error && (
+          <div className="p-3 rounded-xl bg-[var(--error)]/10 text-[var(--error)] border border-[var(--error)]/20 text-sm">
+            {error}
           </div>
-          <div>
-            <label className="block text-sm text-[var(--text-secondary)] mb-1">Email</label>
-            <input type="email" className="w-full px-4 py-2.5 rounded-[var(--radius-md)] bg-[var(--glass-bg)] border border-[var(--glass-border)] text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-primary)]" />
-          </div>
-          <div>
-            <label className="block text-sm text-[var(--text-secondary)] mb-1">Contrasena</label>
-            <input type="password" className="w-full px-4 py-2.5 rounded-[var(--radius-md)] bg-[var(--glass-bg)] border border-[var(--glass-border)] text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-primary)]" />
-          </div>
-          <button type="submit" className="w-full py-2.5 rounded-[var(--radius-md)] bg-[var(--accent-primary)] text-white font-medium hover:bg-[var(--accent-primary-hover)] transition-colors">
-            Registrarse
-          </button>
-        </form>
+        )}
+        <div className="grid grid-cols-2 gap-3">
+          <GlassInput label="Nombre" value={form.firstName} onChange={update("firstName")} placeholder="Juan" required />
+          <GlassInput label="Apellido" value={form.lastName} onChange={update("lastName")} placeholder="Perez" required />
+        </div>
+        <GlassInput label="Email" type="email" value={form.email} onChange={update("email")} placeholder="tu@email.com" required />
+        <GlassInput label="Contrasena" type="password" value={form.password} onChange={update("password")} placeholder="Min. 8 caracteres" required minLength={8} />
+        <GlassInput label="Telefono (opcional)" type="tel" value={form.phone} onChange={update("phone")} placeholder="+595991234567" />
+        <GlassButton type="submit" disabled={loading} className="w-full">
+          {loading ? "Creando cuenta..." : "Registrarse"}
+        </GlassButton>
+      </form>
+      <div className="mt-4">
+        <div className="flex items-center gap-3 my-4">
+          <div className="flex-1 h-px bg-[var(--glass-border)]" />
+          <span className="text-xs text-[var(--text-muted)]">o</span>
+          <div className="flex-1 h-px bg-[var(--glass-border)]" />
+        </div>
+        <GoogleLoginButton />
       </div>
-    </div>
+      <p className="text-center text-sm text-[var(--text-muted)] mt-6">
+        Ya tienes cuenta?{" "}
+        <Link href="/auth/login" className="text-[var(--accent-secondary)] hover:underline font-medium">
+          Inicia sesion
+        </Link>
+      </p>
+    </AuthCard>
   );
 }

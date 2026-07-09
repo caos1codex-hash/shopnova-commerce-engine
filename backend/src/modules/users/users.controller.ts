@@ -1,24 +1,30 @@
-import { Controller, Get, Patch, Delete, Param, Query, UseGuards, Body } from '@nestjs/common';
+import { Controller, Get, Patch, Delete, Param, Query, Post, Body, UseGuards, Req } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 import { UsersService } from './users.service';
-import { UpdateUserDto } from './dto';
+import { UpdateUserDto, BlockUserDto } from './dto';
 import { PaginationDto } from '../../common/dto';
-import { JwtAuthGuard, RolesGuard } from '../../common/guards';
-import { CurrentUser, Roles } from '../../common/decorators';
-import { UserRole } from '@prisma/client';
+import { JwtAuthGuard, PermissionsGuard } from '../../common/guards';
+import { CurrentUser, RequirePermissions } from '../../common/decorators';
 
 @ApiTags('users')
 @ApiBearerAuth()
 @Controller('users')
-@UseGuards(JwtAuthGuard, RolesGuard)
+@UseGuards(JwtAuthGuard, PermissionsGuard)
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
   @Get()
-  @Roles('ADMIN', 'DEVELOPER')
-  @ApiOperation({ summary: 'List all users (admin only)' })
+  @RequirePermissions('users.view_all')
+  @ApiOperation({ summary: 'List all users (admin/developer)' })
   findAll(@Query() pagination: PaginationDto) {
     return this.usersService.findAll(pagination);
+  }
+
+  @Get('stats')
+  @RequirePermissions('analytics.view')
+  @ApiOperation({ summary: 'Get user statistics' })
+  getStats() {
+    return this.usersService.getStats();
   }
 
   @Get(':id')
@@ -29,15 +35,36 @@ export class UsersController {
 
   @Patch(':id')
   @ApiOperation({ summary: 'Update user profile' })
-  update(@Param('id') id: string, @Body() dto: UpdateUserDto) {
-    return this.usersService.update(id, dto);
+  update(@Param('id') id: string, @Body() dto: UpdateUserDto, @CurrentUser('id') currentUserId: string, @Req() req: any) {
+    return this.usersService.update(id, dto, currentUserId, req);
+  }
+
+  @Post(':id/block')
+  @RequirePermissions('users.manage')
+  @ApiOperation({ summary: 'Block a user (admin only)' })
+  blockUser(@Param('id') id: string, @Body() dto: BlockUserDto, @CurrentUser('id') adminId: string, @Req() req: any) {
+    return this.usersService.blockUser(id, dto, adminId, req);
+  }
+
+  @Post(':id/activate')
+  @RequirePermissions('users.manage')
+  @ApiOperation({ summary: 'Activate a user (admin only)' })
+  activateUser(@Param('id') id: string, @CurrentUser('id') adminId: string, @Req() req: any) {
+    return this.usersService.activateUser(id, adminId, req);
   }
 
   @Delete(':id')
-  @Roles('ADMIN')
-  @ApiOperation({ summary: 'Deactivate user (admin only)' })
-  deactivate(@Param('id') id: string) {
-    return this.usersService.deactivate(id);
+  @RequirePermissions('users.delete')
+  @ApiOperation({ summary: 'Soft delete user (developer only)' })
+  remove(@Param('id') id: string, @CurrentUser('id') currentUserId: string, @Req() req: any) {
+    return this.usersService.remove(id, currentUserId, req);
+  }
+
+  @Get(':id/audit')
+  @RequirePermissions('audit.view')
+  @ApiOperation({ summary: 'Get user audit history' })
+  getAuditHistory(@Param('id') id: string) {
+    return this.usersService.getAuditHistory(id);
   }
 
   @Get(':id/orders')
