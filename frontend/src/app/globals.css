@@ -155,3 +155,44 @@ body::before {
 .animate-slide-in { animation: slideIn 0.4s ease-out forwards; }
 .animate-pulse-glow { animation: pulse-glow 3s ease-in-out infinite; }
 .animate-float { animation: float 6s ease-in-out infinite; }
+
+/* ============================================================
+   REDUCED MOTION SUPPORT
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .glass, .glass-hover:hover {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+/* ============================================================
+   ADMIN & DEVELOPER PANEL STYLES
+   ============================================================ */
+
+/* Panel-specific overrides (no Navbar/Footer inside panels) */
+.admin-layout,
+.developer-layout {
+  background: var(--bg-primary);
+}
+
+/* Performance mode for low-end devices */
+@media (max-width: 768px) {
+  .glass {
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+}
+
+/* Status indicator animations */
+@keyframes statusPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}

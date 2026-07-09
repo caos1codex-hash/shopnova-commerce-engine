@@ -16,12 +16,24 @@ Inspired by Amazon, Shopify, and Magento — but built with cutting-edge technol
 | Containerization | Docker, Docker Compose |
 | CI/CD | GitHub Actions |
 
-## Features
+## Features (Sprint 1.2)
+
+- **Granular RBAC** — 37 permissions across 12 modules, role-permission pivote table
+- **Dynamic Settings** — 24 settings in 8 groups, all from database, no hardcoded values
+- **Admin Panel** — `/admin` with dashboard, products, orders, users, full settings editor
+- **Developer Panel** — `/developer` with system diagnostics, logs, audit, maintenance tools
+- **Audit Logging** — Full before/after tracking, user attribution, entity history
+- **System Logs** — 4 levels (INFO/WARNING/ERROR/SECURITY), filtered queries, cleanup
+- **Liquid Glass Design** — GlassSidebar, DataTable, ModalGlass, StatusDot, reduced motion
+- **API Prefix** — All endpoints under `/api/` for clean routing
+- **Separated Panels** — ADMIN never accesses Developer panel and vice versa
+- **Seed Data** — 2 users (admin + developer), 3 roles, 37 permissions, 24 settings
+
+## Features (Sprint 1.1)
 
 - **Clean Architecture** — Modular, SOLID, maintainable codebase
 - **Liquid Glass Design System** — Futuristic premium UI with glassmorphism
 - **Role-Based Access Control** — Client, Admin, Developer roles
-- **Database-Driven Configuration** — 95% of settings managed from admin panels
 - **External Integrations** — eBay API (first), Amazon, AliExpress ready
 - **Payment Processing** — Stripe integration prepared
 - **Real-time Cart** — Zustand state management
@@ -71,10 +83,14 @@ npm run dev
 | Swagger Docs | http://localhost:4000/api/docs |
 | Prisma Studio | `cd database && npm run studio` |
 
-### Default Admin
-- Email: `admin@shopnova.com`
-- Password: `Admin123!`
-- **Change this immediately after first login!**
+### Default Users
+
+| Role | Email | Password |
+|------|-------|----------|
+| Admin | `admin@shopnova.com` | `Admin123!` |
+| Developer | `dev@shopnova.com` | `Dev123!` |
+
+**Change default passwords immediately after first login!**
 
 ## Project Structure
 

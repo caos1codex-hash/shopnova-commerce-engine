@@ -1,4 +1,4 @@
-import { Injectable, ConflictException, UnauthorizedException, Logger } from '@nestjs/common';
+import { Injectable, ConflictException, UnauthorizedException, Logger, ForbiddenException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../../common/prisma/prisma.service';
@@ -34,7 +34,11 @@ export class AuthService {
         phone: dto.phone,
         roleId: clientRole.id,
       },
-      include: { role: true },
+      include: {
+        role: {
+          include: { permissions: { include: { permission: true } } },
+        },
+      },
     });
 
     return this.generateTokens(user);
@@ -43,7 +47,11 @@ export class AuthService {
   async login(dto: LoginDto): Promise<AuthResponseDto> {
     const user = await this.prisma.user.findUnique({
       where: { email: dto.email },
-      include: { role: true },
+      include: {
+        role: {
+          include: { permissions: { include: { permission: true } } },
+        },
+      },
     });
     if (!user) throw new UnauthorizedException('Invalid credentials');
     if (!user.isActive) throw new UnauthorizedException('Account is deactivated');
@@ -62,7 +70,11 @@ export class AuthService {
   async refreshToken(userId: string): Promise<AuthResponseDto> {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
-      include: { role: true },
+      include: {
+        role: {
+          include: { permissions: { include: { permission: true } } },
+        },
+      },
     });
     if (!user || !user.isActive) throw new UnauthorizedException('User not found');
     return this.generateTokens(user);
@@ -74,18 +86,40 @@ export class AuthService {
       select: {
         id: true, email: true, firstName: true, lastName: true,
         phone: true, avatarUrl: true, isActive: true, emailVerified: true,
-        lastLoginAt: true, role: { select: { name: true, description: true } },
+        lastLoginAt: true, roleId: true,
+        role: {
+          select: {
+            name: true,
+            description: true,
+            permissions: {
+              select: { permission: { select: { name: true, module: true, description: true } } },
+            },
+          },
+        },
         createdAt: true,
       },
     });
     if (!user) throw new UnauthorizedException('User not found');
-    return user;
+
+    const permissions = user.role.permissions.map((rp: any) => rp.permission);
+
+    return {
+      ...user,
+      role: {
+        name: user.role.name,
+        description: user.role.description,
+      },
+      permissions,
+    };
   }
 
   async validateGoogleUser(googleProfile: any): Promise<AuthResponseDto> {
     let user: any = await this.prisma.user.findUnique({
       where: { email: googleProfile.email },
-      include: { role: true, oauthAccounts: true },
+      include: {
+        role: { include: { permissions: { include: { permission: true } } } },
+        oauthAccounts: true,
+      },
     });
 
     if (user) {
@@ -128,7 +162,9 @@ export class AuthService {
             },
           },
         },
-        include: { role: true },
+        include: {
+          role: { include: { permissions: { include: { permission: true } } } },
+        },
       });
     }
 
@@ -136,6 +172,8 @@ export class AuthService {
   }
 
   private async generateTokens(user: any): Promise<AuthResponseDto> {
+    const permissions = user.role?.permissions?.map((rp: any) => rp.permission?.name) || [];
+
     const payload: JwtPayload = {
       sub: user.id,
       email: user.email,
@@ -163,6 +201,7 @@ export class AuthService {
         lastName: user.lastName,
         role: user.role.name,
         roleId: user.roleId,
+        permissions,
       },
     };
   }

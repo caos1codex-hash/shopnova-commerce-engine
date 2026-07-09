@@ -1,5 +1,5 @@
 import { NestFactory } from '@nestjs/core';
-import { ValidationPipe, VersioningType } from '@nestjs/common';
+import { ValidationPipe } from '@nestjs/common';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { AppModule } from './app.module';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
@@ -15,6 +15,9 @@ async function bootstrap() {
     origin: process.env.CORS_ORIGINS?.split(',') || ['http://localhost:3000'],
     credentials: true,
   });
+
+  // Global prefix
+  app.setGlobalPrefix('api');
 
   // Global pipes
   app.useGlobalPipes(
@@ -35,18 +38,21 @@ async function bootstrap() {
   // Swagger
   const config = new DocumentBuilder()
     .setTitle('ShopNova Commerce Engine API')
-    .setDescription('Professional e-commerce platform API documentation')
-    .setVersion('1.0')
+    .setDescription('Professional e-commerce platform API documentation - Sprint 1.2')
+    .setVersion('1.2')
     .addBearerAuth()
-    .addTag('auth', 'Authentication & authorization')
-    .addTag('users', 'User management')
-    .addTag('products', 'Product catalog')
-    .addTag('categories', 'Product categories')
-    .addTag('orders', 'Order management')
-    .addTag('cart', 'Shopping cart')
-    .addTag('settings', 'System configuration')
-    .addTag('integrations', 'External integrations (eBay, Amazon, etc.)')
-    .addTag('health', 'Health checks')
+    .addTag('auth', 'Autenticacion y autorizacion')
+    .addTag('users', 'Gestion de usuarios')
+    .addTag('products', 'Catalogo de productos')
+    .addTag('categories', 'Categorias de productos')
+    .addTag('orders', 'Gestion de pedidos')
+    .addTag('cart', 'Carrito de compras')
+    .addTag('settings', 'Configuracion del sistema')
+    .addTag('integrations', 'Integraciones externas (eBay, Amazon, etc.)')
+    .addTag('rbac', 'Roles y permisos (RBAC)')
+    .addTag('audit', 'Logs de auditoria')
+    .addTag('system-logs', 'Logs del sistema')
+    .addTag('health', 'Verificacion de estado')
     .build();
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('api/docs', app, document);

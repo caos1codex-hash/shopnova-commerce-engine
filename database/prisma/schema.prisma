@@ -3,6 +3,7 @@
 // ============================================================
 // Database: PostgreSQL
 // Core data model for the e-commerce platform
+// Sprint 1.2: RBAC, Permissions, System Logs
 // ============================================================
 
 generator client {
@@ -73,19 +74,52 @@ enum IntegrationStatus {
   PENDING_SETUP
 }
 
+enum LogType {
+  INFO
+  WARNING
+  ERROR
+  SECURITY
+}
+
 // ============================================================
-// ROLES & PERMISSIONS
+// ROLES & PERMISSIONS (RBAC)
 // ============================================================
 
 model Role {
-  id          String     @id @default(uuid())
-  name        String     @unique
+  id          String          @id @default(uuid())
+  name        String          @unique
   description String?
-  permissions Json       @default("{}")
-  createdAt   DateTime   @default(now())
-  updatedAt   DateTime   @updatedAt
+  isSystem    Boolean         @default(false) @map("is_system")
+  createdAt   DateTime        @default(now()) @map("created_at")
+  updatedAt   DateTime        @updatedAt @map("updated_at")
   users       User[]
+  permissions RolePermission[]
   @@map("roles")
+}
+
+model Permission {
+  id          String   @id @default(uuid())
+  name        String   @unique
+  description String?
+  module      String   @map("module")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+  roles       RolePermission[]
+  @@index([module])
+  @@map("permissions")
+}
+
+model RolePermission {
+  id           String     @id @default(uuid())
+  roleId       String     @map("role_id")
+  permissionId String     @map("permission_id")
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+  createdAt    DateTime   @default(now()) @map("created_at")
+  @@unique([roleId, permissionId])
+  @@index([roleId])
+  @@index([permissionId])
+  @@map("role_permissions")
 }
 
 // ============================================================
@@ -93,27 +127,28 @@ model Role {
 // ============================================================
 
 model User {
-  id            String     @id @default(uuid())
-  email         String     @unique
-  passwordHash  String     @map("password_hash")
-  firstName     String     @map("first_name")
-  lastName      String     @map("last_name")
+  id            String         @id @default(uuid())
+  email         String         @unique
+  passwordHash  String         @map("password_hash")
+  firstName     String         @map("first_name")
+  lastName      String         @map("last_name")
   phone         String?
-  avatarUrl     String?    @map("avatar_url")
-  isActive      Boolean    @default(true) @map("is_active")
-  emailVerified Boolean    @default(false) @map("email_verified")
-  lastLoginAt   DateTime?  @map("last_login_at")
-  metadata      Json       @default("{}")
-  roleId        String     @map("role_id")
-  role          Role       @relation(fields: [roleId], references: [id])
+  avatarUrl     String?        @map("avatar_url")
+  isActive      Boolean        @default(true) @map("is_active")
+  emailVerified Boolean        @default(false) @map("email_verified")
+  lastLoginAt   DateTime?      @map("last_login_at")
+  metadata      Json           @default("{}")
+  roleId        String         @map("role_id")
+  role          Role           @relation(fields: [roleId], references: [id])
   oauthAccounts OAuthAccount[]
   addresses     Address[]
   orders        Order[]
   cartItems     CartItem[]
   reviews       Review[]
   auditLogs     AuditLog[]
-  createdAt     DateTime   @default(now()) @map("created_at")
-  updatedAt     DateTime   @updatedAt @map("updated_at")
+  systemLogs    SystemLog[]
+  createdAt     DateTime       @default(now()) @map("created_at")
+  updatedAt     DateTime       @updatedAt @map("updated_at")
   @@index([roleId])
   @@map("users")
 }
@@ -441,6 +476,8 @@ model AuditLog {
   action    String
   entity    String
   entityId  String?  @map("entity_id")
+  oldValue  Json?    @map("old_value")
+  newValue  Json?    @map("new_value")
   details   Json?    @default("{}")
   ipAddress String?  @map("ip_address")
   userAgent String?  @map("user_agent")
@@ -452,6 +489,28 @@ model AuditLog {
   @@index([action])
   @@index([createdAt])
   @@map("audit_logs")
+}
+
+// ============================================================
+// SYSTEM LOGS
+// ============================================================
+
+model SystemLog {
+  id        String   @id @default(uuid())
+  level     LogType  @default(INFO)
+  message   String
+  module    String?
+  metadata  Json?    @default("{}")
+  ipAddress String?  @map("ip_address")
+  userAgent String?  @map("user_agent")
+  userId    String?  @map("user_id")
+  user      User?    @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now()) @map("created_at")
+  @@index([level])
+  @@index([module])
+  @@index([createdAt])
+  @@index([userId])
+  @@map("system_logs")
 }
 
 // ============================================================

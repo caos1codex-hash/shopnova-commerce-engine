@@ -12,6 +12,9 @@ import { CartModule } from './modules/cart/cart.module';
 import { SettingsModule } from './modules/settings/settings.module';
 import { IntegrationsModule } from './modules/integrations/integrations.module';
 import { HealthModule } from './modules/health/health.module';
+import { RbacModule } from './modules/rbac/rbac.module';
+import { AuditModule } from './modules/audit/audit.module';
+import { SystemLogsModule } from './modules/system-logs/system-logs.module';
 
 @Module({
   imports: [
@@ -27,6 +30,9 @@ import { HealthModule } from './modules/health/health.module';
     SettingsModule,
     IntegrationsModule,
     HealthModule,
+    RbacModule,
+    AuditModule,
+    SystemLogsModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },
