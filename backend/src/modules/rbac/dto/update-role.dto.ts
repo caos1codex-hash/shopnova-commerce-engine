@@ -1,4 +1,4 @@
-import { IsString, IsOptional, IsArray, IsBoolean, IsEmpty } from 'class-validator';
+import { IsString, IsOptional, IsBoolean } from 'class-validator';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 
 export class UpdateRoleDto {

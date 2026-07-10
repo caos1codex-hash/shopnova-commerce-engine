@@ -1,4 +1,4 @@
-import { IsOptional, IsInt, IsString, Min, Max, IsIn } from 'class-validator';
+import { IsOptional, IsInt, IsString, Min, Max, IsIn, MaxLength } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 
@@ -21,6 +21,7 @@ export class PaginationDto {
   @ApiPropertyOptional()
   @IsOptional()
   @IsString()
+  @MaxLength(50)
   sortBy?: string;
 
   @ApiPropertyOptional({ enum: ['asc', 'desc'], default: 'asc' })

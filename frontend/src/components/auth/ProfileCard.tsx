@@ -1,9 +1,22 @@
 "use client";
 
-import { GlassCard, Badge, StatusDot, LoadingState } from "@/components/ui";
+import { GlassCard, Badge, LoadingState } from "@/components/ui";
+
+interface ProfileCardUser {
+  id: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  username?: string;
+  status?: string;
+  emailVerified?: boolean;
+  phone?: string;
+  role?: { name?: string } | string;
+  createdAt: string;
+}
 
 interface ProfileCardProps {
-  user: any;
+  user: ProfileCardUser | null;
   onEdit?: () => void;
 }
 
@@ -17,7 +30,7 @@ const statusLabels: Record<string, { label: string; color: string }> = {
 export function ProfileCard({ user, onEdit }: ProfileCardProps) {
   if (!user) return <LoadingState size="sm" />;
 
-  const statusInfo = statusLabels[user.status] || statusLabels.ACTIVE;
+  const statusInfo = user.status ? (statusLabels[user.status] || statusLabels.ACTIVE) : statusLabels.ACTIVE;
 
   return (
     <GlassCard>
@@ -42,7 +55,7 @@ export function ProfileCard({ user, onEdit }: ProfileCardProps) {
           )}
           <div className="flex flex-wrap gap-4 mt-3 text-xs text-[var(--text-muted)]">
             {user.phone && <span>Tel: {user.phone}</span>}
-            <span>Rol: {user.role?.name || "N/A"}</span>
+            <span>Rol: {typeof user.role === "object" ? user.role?.name || "N/A" : user.role || "N/A"}</span>
             <span>Miembro desde: {new Date(user.createdAt).toLocaleDateString("es")}</span>
           </div>
         </div>

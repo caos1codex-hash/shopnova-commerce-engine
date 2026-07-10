@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { GlassCard, GlassButton, StatusDot, LoadingState, Badge } from "@/components/ui";
+import { GlassCard, GlassButton, StatusDot, LoadingState } from "@/components/ui";
 import api from "@/lib/api";
 
 export default function DeveloperMaintenancePage() {

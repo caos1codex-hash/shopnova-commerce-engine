@@ -1,8 +1,8 @@
-import { IsString } from 'class-validator';
+import { IsUUID } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class VerifyEmailDto {
   @ApiProperty({ example: 'verification-token-uuid' })
-  @IsString()
+  @IsUUID()
   token: string;
 }

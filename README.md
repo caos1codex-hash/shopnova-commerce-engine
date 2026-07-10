@@ -16,6 +16,14 @@ Inspired by Amazon, Shopify, and Magento — but built with cutting-edge technol
 | Containerization | Docker, Docker Compose |
 | CI/CD | GitHub Actions |
 
+## Features (Sprint 1.5)
+
+- **Security Hardening** — Helmet middleware, stricter auth rate limiting, IDOR protection, production error sanitization
+- **Database Indexes** — Added composite and missing indexes for audit logs, users, and all critical query paths
+- **Docker Security** — Required secrets (no fallbacks), Redis password support, health checks on all services
+- **CI Improvements** — Lint and test steps added for both backend and frontend
+- **Secret Management** — DATABASE_URL, JWT_SECRET, JWT_REFRESH_SECRET marked as REQUIRED with no defaults
+
 ## Features (Sprint 1.3)
 
 - **Professional Auth** — Login/Register wired to backend, Google OAuth, JWT with sessions in DB

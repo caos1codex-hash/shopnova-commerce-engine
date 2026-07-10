@@ -14,8 +14,6 @@ interface HealthData {
 export default function DeveloperSystemPage() {
   const [health, setHealth] = useState<HealthData | null>(null);
   const [loading, setLoading] = useState(true);
-  const [uptime, setUptime] = useState<string>("");
-
   useEffect(() => {
     const fetchHealth = async () => {
       try {
@@ -29,7 +27,6 @@ export default function DeveloperSystemPage() {
     };
     fetchHealth();
     const interval = setInterval(fetchHealth, 30000);
-    setUptime(new Date().toISOString());
     return () => clearInterval(interval);
   }, []);
 
@@ -47,8 +44,8 @@ export default function DeveloperSystemPage() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <DashboardCard title="Version" value={health?.version || "N/A"} icon="??" />
-        <DashboardCard title="Estado" value={health?.status || "unknown"} icon="??" />
+        <DashboardCard title="Version" value={health?.version || "N/A"} icon="🏷️" />
+        <DashboardCard title="Estado" value={health?.status || "unknown"} icon="💓" />
         <DashboardCard title="Ultimo Check" value={new Date().toLocaleTimeString()} icon="⏰" />
       </div>
 
@@ -65,7 +62,7 @@ export default function DeveloperSystemPage() {
               >
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-lg bg-white/5 flex items-center justify-center text-lg">
-                    {name === "database" ? "??" : name === "cache" ? "⚡" : "??"}
+                    {name === "database" ? "🗄️" : name === "cache" ? "⚡" : "🔌"}
                   </div>
                   <div>
                     <p className="text-sm font-medium capitalize">{name}</p>

@@ -1,7 +1,7 @@
 import { Controller, Get, Post, Patch, Delete, Param, Query, Body, UseGuards } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 import { IntegrationsService } from './integrations.service';
-import { CreateIntegrationDto } from './dto';
+import { CreateIntegrationDto, UpdateIntegrationDto } from './dto';
 import { JwtAuthGuard, RolesGuard } from '../../common/guards';
 import { Roles } from '../../common/decorators';
 
@@ -36,8 +36,8 @@ export class IntegrationsController {
   @Patch(':id')
   @Roles('ADMIN', 'DEVELOPER')
   @ApiOperation({ summary: 'Update integration' })
-  update(@Param('id') id: string, @Body() data: any) {
-    return this.integrationsService.update(id, data);
+  update(@Param('id') id: string, @Body() dto: UpdateIntegrationDto) {
+    return this.integrationsService.update(id, dto);
   }
 
   @Delete(':id')

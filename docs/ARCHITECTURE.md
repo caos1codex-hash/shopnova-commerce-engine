@@ -209,10 +209,14 @@ The Settings module provides:
 
 ### API Security
 - Rate limiting (100 req/min via @nestjs/throttler)
+- **Stricter rate limiting on auth endpoints** (login, register, forgot-password)
+- **Helmet middleware** for secure HTTP headers (X-Frame-Options, CSP, HSTS, etc.)
 - CORS configured from environment
 - Input validation with class-validator
 - SQL injection prevention via Prisma
 - Prisma-specific exception handling
+- **IDOR protection** on order and user routes (users can only access their own resources)
+- **Production error sanitization** — stack traces and internal details are never exposed to clients
 
 ### Data Protection
 - No plaintext passwords
@@ -220,6 +224,7 @@ The Settings module provides:
 - No credit card data stored
 - Environment variables for all secrets
 - Audit logging for sensitive operations
+- **No hardcoded fallback secrets** — JWT_SECRET, JWT_REFRESH_SECRET, and DATABASE_URL are REQUIRED with no defaults
 
 ## Deployment Architecture
 
@@ -244,3 +249,25 @@ VPS (Linux)
 | PostgreSQL | ACID compliance, JSON support, production proven |
 | Clean Architecture | Testable, maintainable, framework-agnostic business logic |
 | Monorepo with workspaces | Shared types, single dependency management |
+
+## Security Improvements (Sprint 1.5)
+
+### Database
+- Added composite index `@@index([entity, entityId])` on `AuditLog` for fast lookups by entity
+- Added `@@index([email])` on `User` for authentication queries
+- All critical foreign-key and filter columns now have explicit indexes
+
+### Docker & Deployment
+- PostgreSQL and JWT secrets are **required** via `${VAR:?message}` syntax — no hardcoded fallbacks
+- Redis password supported in production via `REDIS_PASSWORD` env var
+- Health checks added to backend and frontend services
+- No secrets passed as Docker build args
+
+### CI/CD
+- Lint step added for both backend and frontend before builds
+- Test step placeholders added for future unit/integration tests
+
+### Secret Management
+- `.env.example` marks `DATABASE_URL`, `JWT_SECRET`, and `JWT_REFRESH_SECRET` as REQUIRED
+- Docker Compose enforces mandatory secrets at container startup
+- No fallback values for any security-critical environment variable

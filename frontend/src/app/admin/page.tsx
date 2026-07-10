@@ -57,25 +57,25 @@ export default function AdminDashboard() {
         <DashboardCard
           title="Productos"
           value={stats?.totalProducts ?? 0}
-          icon="??"
+          icon="📦"
           trend={{ value: 12, isPositive: true }}
         />
         <DashboardCard
           title="Pedidos"
           value={stats?.totalOrders ?? 0}
-          icon="??"
+          icon="🛒"
           trend={{ value: 8, isPositive: true }}
         />
         <DashboardCard
           title="Usuarios"
           value={stats?.totalUsers ?? 0}
-          icon="??"
+          icon="👥"
           trend={{ value: 5, isPositive: true }}
         />
         <DashboardCard
           title="Ingresos"
           value={`$${(stats?.totalRevenue ?? 0).toLocaleString()}`}
-          icon="??"
+          icon="💰"
           trend={{ value: 15, isPositive: true }}
         />
       </div>
@@ -120,8 +120,8 @@ export default function AdminDashboard() {
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {[
             { label: "Nuevo Producto", href: "/admin/products", icon: "➕" },
-            { label: "Ver Pedidos", href: "/admin/orders", icon: "??" },
-            { label: "Gestionar Usuarios", href: "/admin/users", icon: "??" },
+            { label: "Ver Pedidos", href: "/admin/orders", icon: "📋" },
+            { label: "Gestionar Usuarios", href: "/admin/users", icon: "👥" },
             { label: "Configuracion", href: "/admin/settings", icon: "⚙️" },
           ].map((action) => (
             <a

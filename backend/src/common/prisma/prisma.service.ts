@@ -6,7 +6,11 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
   private readonly logger = new Logger(PrismaService.name);
 
   constructor() {
-    super({ log: ['query', 'error', 'warn'] });
+    super({
+      log: process.env.NODE_ENV === 'development'
+        ? ['query', 'error', 'warn']
+        : ['error', 'warn'],
+    });
   }
 
   async onModuleInit() {
@@ -24,7 +28,11 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
       const tablenames = await this.$queryRaw`SELECT tablename FROM pg_tables WHERE schemaname='public'`;
       for (const { tablename } of tablenames as { tablename: string }[]) {
         if (tablename !== '_prisma_migrations') {
-          try { await this.$executeRawUnsafe(`TRUNCATE TABLE "public"."${tablename}" CASCADE;`); } catch (e) { console.error(e); }
+          try {
+            await this.$executeRaw`TRUNCATE TABLE "public"."${tablename}" CASCADE`;
+          } catch (e) {
+            this.logger.error(`Failed to truncate table ${tablename}: ${e}`);
+          }
         }
       }
     }

@@ -1,8 +1,6 @@
 import { GlassCard } from "@/components/ui/GlassCard";
 import { GlassButton } from "@/components/ui/GlassButton";
 import { DashboardCard } from "@/components/ui/DashboardCard";
-import { Navbar } from "@/components/layout/Navbar";
-
 export default function HomePage() {
   return (
     <div className="min-h-screen">

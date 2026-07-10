@@ -19,8 +19,9 @@ export default function ForgotPasswordPage() {
     try {
       await api.post("/auth/forgot-password", { email });
       setSent(true);
-    } catch (err: any) {
-      setError(err.response?.data?.message || "Error al procesar solicitud");
+    } catch (err: unknown) {
+      const axiosErr = err as { response?: { data?: { message?: string } } };
+      setError(axiosErr.response?.data?.message || "Error al procesar solicitud");
     } finally {
       setLoading(false);
     }

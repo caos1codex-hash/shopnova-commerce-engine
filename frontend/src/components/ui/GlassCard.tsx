@@ -8,7 +8,7 @@ interface GlassCardProps {
   glow?: boolean;
 }
 
-export function GlassCard({ children, className, hover = true, glow = false }: GlassCardProps) {
+export function GlassCard({ children, className, hover = false, glow = false }: GlassCardProps) {
   return (
     <div
       className={cn(

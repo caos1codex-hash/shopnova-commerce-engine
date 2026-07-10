@@ -7,22 +7,26 @@ import { GlassSidebar } from "@/components/ui/GlassSidebar";
 import { LoadingState } from "@/components/ui/LoadingState";
 
 const devNavItems = [
-  { label: "Dashboard", href: "/developer", icon: "??️" },
-  { label: "Sistema", href: "/developer/system", icon: "??" },
-  { label: "Logs", href: "/developer/logs", icon: "??" },
-  { label: "Auditoria", href: "/developer/audit", icon: "??" },
+  { label: "Dashboard", href: "/developer", icon: "📊" },
+  { label: "Sistema", href: "/developer/system", icon: "🖥️" },
+  { label: "Logs", href: "/developer/audit", icon: "📋" },
+  { label: "Auditoria", href: "/developer/audit", icon: "🔍" },
   { label: "Config Avanzada", href: "/developer/config", icon: "⚙️" },
-  { label: "Mantenimiento", href: "/developer/maintenance", icon: "??" },
+  { label: "Mantenimiento", href: "/developer/maintenance", icon: "🔧" },
 ];
 
 const devBottomItems = [
-  { label: "Admin Panel", href: "/admin", icon: "??" },
-  { label: "Volver a tienda", href: "/", icon: "??" },
+  { label: "Admin Panel", href: "/admin", icon: "👥" },
+  { label: "Volver a tienda", href: "/", icon: "←" },
 ];
 
 export default function DeveloperLayout({ children }: { children: React.ReactNode }) {
-  const { isAuthenticated, user, isLoading } = useAuthStore();
+  const { isAuthenticated, user, isLoading, hydrate } = useAuthStore();
   const router = useRouter();
+
+  useEffect(() => {
+    hydrate();
+  }, [hydrate]);
 
   useEffect(() => {
     if (!isLoading && (!isAuthenticated || user?.role !== "DEVELOPER")) {

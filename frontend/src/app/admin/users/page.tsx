@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback } from "react";
 import { DataTable, GlassButton, LoadingState, Badge, ModalGlass } from "@/components/ui";
+import { useDebounce } from "@/hooks/useDebounce";
 import api from "@/lib/api";
 import { cn } from "@/lib/utils";
 
@@ -17,6 +18,7 @@ export default function AdminUsersPage() {
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
+  const debouncedSearch = useDebounce(search, 300);
   const [loading, setLoading] = useState(true);
   const [selectedUser, setSelectedUser] = useState<any>(null);
   const [showModal, setShowModal] = useState(false);
@@ -26,7 +28,7 @@ export default function AdminUsersPage() {
     setLoading(true);
     try {
       const params: any = { page, limit: 20 };
-      if (search) params.search = search;
+      if (debouncedSearch) params.search = debouncedSearch;
       const res = await api.get("/users", { params });
       setUsers(res.data?.data?.data || []);
       setTotal(res.data?.data?.meta?.total || 0);
@@ -35,7 +37,7 @@ export default function AdminUsersPage() {
     } finally {
       setLoading(false);
     }
-  }, [page, search]);
+  }, [page, debouncedSearch]);
 
   useEffect(() => { fetchUsers(); }, [fetchUsers]);
 

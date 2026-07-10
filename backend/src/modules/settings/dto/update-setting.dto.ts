@@ -1,4 +1,5 @@
-import { IsString, IsOptional, IsEnum } from 'class-validator';
+import { IsString, IsOptional, IsEnum, IsArray, ValidateNested, ArrayMinSize } from 'class-validator';
+import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { SettingType } from '@prisma/client';
 
@@ -13,7 +14,21 @@ export class UpdateSettingDto {
   type?: SettingType;
 }
 
+export class SettingItemDto {
+  @ApiProperty()
+  @IsString()
+  key: string;
+
+  @ApiProperty()
+  @IsString()
+  value: string;
+}
+
 export class BulkUpdateSettingDto {
-  @ApiProperty({ type: [Object], example: [{ key: 'store_name', value: 'My Store' }] })
-  settings: { key: string; value: string }[];
+  @ApiProperty({ type: [SettingItemDto], example: [{ key: 'store_name', value: 'My Store' }] })
+  @IsArray()
+  @ValidateNested({ each: true })
+  @ArrayMinSize(1)
+  @Type(() => SettingItemDto)
+  settings: SettingItemDto[];
 }

@@ -104,12 +104,12 @@ export default function DeveloperDashboard() {
           <DashboardCard
             title="Total Logs"
             value={logStats.total ?? 0}
-            icon="??"
+            icon="📋"
           />
           <DashboardCard
             title="Hoy"
             value={logStats.todayCount ?? 0}
-            icon="??"
+            icon="📅"
           />
           <DashboardCard
             title="Errores"
@@ -119,7 +119,7 @@ export default function DeveloperDashboard() {
           <DashboardCard
             title="Seguridad"
             value={logStats.byLevel?.SECURITY ?? 0}
-            icon="??"
+            icon="🛡️"
           />
         </div>
       )}
@@ -129,12 +129,12 @@ export default function DeveloperDashboard() {
         <h2 className="text-lg font-semibold mb-4">Acciones Rapidas</h2>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
           {[
-            { label: "Ver Logs", href: "/developer/logs", icon: "??" },
-            { label: "Auditoria", href: "/developer/audit", icon: "??" },
-            { label: "Sistema", href: "/developer/system", icon: "??" },
+            { label: "Ver Logs", href: "/developer/audit", icon: "📋" },
+            { label: "Auditoria", href: "/developer/audit", icon: "🔍" },
+            { label: "Sistema", href: "/developer/system", icon: "🖥️" },
             { label: "Config", href: "/developer/config", icon: "⚙️" },
-            { label: "Mantenimiento", href: "/developer/maintenance", icon: "??" },
-            { label: "API Docs", href: "/api/docs", icon: "??" },
+            { label: "Mantenimiento", href: "/developer/maintenance", icon: "🔧" },
+            { label: "API Docs", href: "/api/docs", icon: "📄" },
           ].map((action) => (
             <a
               key={action.label}

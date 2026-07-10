@@ -44,6 +44,30 @@ jobs:
           npx prisma generate
           DATABASE_URL=postgresql://shopnova_test:test_password@localhost:5432/shopnova_test npx prisma migrate deploy
 
+      - name: Lint Backend
+        run: |
+          cd backend
+          npm install
+          npm run lint
+
+      - name: Lint Frontend
+        run: |
+          cd frontend
+          npm install
+          npm run lint
+
+      - name: Test Backend
+        run: |
+          cd backend
+          npm install
+          npm run test --if-present
+
+      - name: Test Frontend
+        run: |
+          cd frontend
+          npm install
+          npm run test --if-present
+
       - name: Build Backend
         run: |
           cd backend

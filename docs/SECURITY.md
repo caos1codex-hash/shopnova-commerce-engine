@@ -79,3 +79,33 @@ Cada acción sensible genera un registro en `audit_logs`:
 - **XSS**: Next.js escapa por defecto, NestJS con ValidationPipe whitelist
 - **CSRF**: JWT Bearer token (stateless, no cookies de sesión)
 - **Mass assignment**: DTOs con `whitelist: true` y `forbidNonWhitelisted: true`
+
+## Mejoras de Seguridad (Sprint 1.5)
+
+### Helmet Middleware
+- Se añadió `helmet` como middleware global en el backend
+- Establece headers de seguridad HTTP: `X-Frame-Options`, `X-Content-Type-Options`,
+  `Content-Security-Policy`, `Strict-Transport-Security`, entre otros
+- Previene clickjacking, MIME sniffing y otras vulnerabilidades basadas en headers
+
+### Rate Limiting en Auth Endpoints
+- Los endpoints de autenticación (`/auth/login`, `/auth/register`, `/auth/forgot-password`)
+  tienen rate limiting más estricto que el global (100 req/min)
+- Esto mitiga ataques de fuerza bruta y abuso de formularios de recuperación
+
+### Protección IDOR (Insecure Direct Object Reference)
+- Rutas de órdenes (`/orders/my`) filtran por `userId` del token JWT — un usuario
+  solo puede acceder a sus propias órdenes
+- Rutas de administración verifican rol antes de exponer datos de otros usuarios
+- Ningún endpoint acepta un `userId` arbitrario sin verificación de permisos
+
+### Sanitización de Errores en Producción
+- En `NODE_ENV=production` los filtros de excepción ocultan stack traces,
+  detalles internos y mensajes de error de base de datos
+- El cliente recibe respuestas genéricas de error sin filtrar información sensible
+
+### Sin Secretos con Fallback
+- `JWT_SECRET`, `JWT_REFRESH_SECRET` y `DATABASE_PASSWORD` son **obligatorios**
+  en Docker Compose (sintaxis `${VAR:?mensaje}`)
+- No existen valores por defecto para secretos críticos
+- `.env.example` documenta cuáles variables son REQUIRED sin fallback

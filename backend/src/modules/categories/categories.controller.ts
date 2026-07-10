@@ -3,7 +3,7 @@ import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 import { CategoriesService } from './categories.service';
 import { CreateCategoryDto, UpdateCategoryDto } from './dto';
 import { JwtAuthGuard, RolesGuard } from '../../common/guards';
-import { Public, Roles } from '../../common/decorators';
+import { Public, Roles, RequirePermissions } from '../../common/decorators';
 
 @ApiTags('categories')
 @Controller('categories')
@@ -28,6 +28,7 @@ export class CategoriesController {
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('ADMIN', 'DEVELOPER')
+  @RequirePermissions('categories.create')
   @ApiOperation({ summary: 'Create category' })
   create(@Body() dto: CreateCategoryDto) {
     return this.categoriesService.create(dto);
@@ -37,6 +38,7 @@ export class CategoriesController {
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('ADMIN', 'DEVELOPER')
+  @RequirePermissions('categories.update')
   @ApiOperation({ summary: 'Update category' })
   update(@Param('id') id: string, @Body() dto: UpdateCategoryDto) {
     return this.categoriesService.update(id, dto);
@@ -46,6 +48,7 @@ export class CategoriesController {
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('ADMIN', 'DEVELOPER')
+  @RequirePermissions('categories.delete')
   @ApiOperation({ summary: 'Delete category' })
   remove(@Param('id') id: string) {
     return this.categoriesService.remove(id);

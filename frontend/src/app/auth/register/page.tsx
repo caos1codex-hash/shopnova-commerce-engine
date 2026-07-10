@@ -15,7 +15,7 @@ export default function RegisterPage() {
   const setAuth = useAuthStore((s) => s.setAuth);
   const router = useRouter();
 
-  const update = (field: string) => (e: React.ChangeEvent<HTMLInputElement>) =>
+  const update = (field: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setForm((prev) => ({ ...prev, [field]: e.target.value }));
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -28,8 +28,10 @@ export default function RegisterPage() {
       setAuth(data.user, data.accessToken);
       localStorage.setItem("refreshToken", data.refreshToken);
       router.push("/");
-    } catch (err: any) {
-      setError(err.response?.data?.message || "Error al registrarse");
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "Error al registrarse";
+      const axiosErr = err as { response?: { data?: { message?: string } } };
+      setError(axiosErr.response?.data?.message || message);
     } finally {
       setLoading(false);
     }
@@ -60,7 +62,7 @@ export default function RegisterPage() {
           <span className="text-xs text-[var(--text-muted)]">o</span>
           <div className="flex-1 h-px bg-[var(--glass-border)]" />
         </div>
-        <GoogleLoginButton />
+        <GoogleLoginButton onClick={() => { window.location.href = '/api/auth/google'; }} />
       </div>
       <p className="text-center text-sm text-[var(--text-muted)] mt-6">
         Ya tienes cuenta?{" "}

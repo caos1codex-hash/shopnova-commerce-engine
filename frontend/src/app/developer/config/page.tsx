@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { GlassCard, LoadingState, GlassButton, Badge } from "@/components/ui";
+import { GlassCard, LoadingState, Badge } from "@/components/ui";
 import api from "@/lib/api";
 
 interface PermissionModule {

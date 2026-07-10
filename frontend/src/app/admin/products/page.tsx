@@ -1,6 +1,6 @@
 "use client";
 
-import { LoadingState, GlassButton } from "@/components/ui";
+import { GlassButton } from "@/components/ui";
 
 export default function AdminProductsPage() {
   return (

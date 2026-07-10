@@ -3,6 +3,7 @@ import {
   Logger, BadRequestException, NotFoundException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
+import { Request } from 'express';
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../../common/prisma/prisma.service';
 import {
@@ -25,7 +26,7 @@ export class AuthService {
   ) {}
 
   // ─── REGISTER ─────────────────────────────────────────
-  async register(dto: RegisterDto, req?: any): Promise<AuthResponseDto> {
+  async register(dto: RegisterDto, req?: Request): Promise<AuthResponseDto> {
     const existing = await this.prisma.user.findUnique({ where: { email: dto.email } });
     if (existing) throw new ConflictException('Email already registered');
 
@@ -83,7 +84,7 @@ export class AuthService {
   }
 
   // ─── LOGIN ────────────────────────────────────────────
-  async login(dto: LoginDto, req?: any): Promise<AuthResponseDto> {
+  async login(dto: LoginDto, req?: Request): Promise<AuthResponseDto> {
     const user = await this.prisma.user.findUnique({
       where: { email: dto.email },
       include: {
@@ -94,6 +95,11 @@ export class AuthService {
     if (!user) {
       await this.logFailedAuth(dto.email, req);
       throw new UnauthorizedException('Invalid credentials');
+    }
+
+    if (user.status === 'PENDING_VERIFICATION') {
+      await this.logFailedAuth(dto.email, req, user.id);
+      throw new UnauthorizedException('Please verify your email first');
     }
 
     if (user.status === 'BLOCKED') {
@@ -139,7 +145,7 @@ export class AuthService {
   }
 
   // ─── LOGOUT ───────────────────────────────────────────
-  async logout(userId: string, token?: string, req?: any) {
+  async logout(userId: string, token?: string, req?: Request) {
     // Deactivate all sessions or specific one
     if (token) {
       await this.prisma.userSession.updateMany({
@@ -210,7 +216,7 @@ export class AuthService {
     };
   }
 
-  async updateProfile(userId: string, dto: UpdateProfileDto, req?: any) {
+  async updateProfile(userId: string, dto: UpdateProfileDto, req?: Request) {
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
     if (!user) throw new NotFoundException('User not found');
 
@@ -242,7 +248,7 @@ export class AuthService {
   }
 
   // ─── CHANGE PASSWORD ──────────────────────────────────
-  async changePassword(userId: string, dto: ChangePasswordDto, req?: any) {
+  async changePassword(userId: string, dto: ChangePasswordDto, req?: Request) {
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
     if (!user) throw new NotFoundException('User not found');
 
@@ -277,7 +283,7 @@ export class AuthService {
   }
 
   // ─── FORGOT PASSWORD ──────────────────────────────────
-  async forgotPassword(dto: ForgotPasswordDto, req?: any) {
+  async forgotPassword(dto: ForgotPasswordDto, req?: Request) {
     const user = await this.prisma.user.findUnique({ where: { email: dto.email } });
     if (!user) {
       // Don't reveal if email exists (security)
@@ -310,7 +316,7 @@ export class AuthService {
   }
 
   // ─── RESET PASSWORD ───────────────────────────────────
-  async resetPassword(dto: ResetPasswordDto, req?: any) {
+  async resetPassword(dto: ResetPasswordDto, req?: Request) {
     const resetToken = await this.prisma.passwordResetToken.findUnique({
       where: { token: dto.token },
       include: { user: true },
@@ -353,7 +359,7 @@ export class AuthService {
   }
 
   // ─── VERIFY EMAIL ─────────────────────────────────────
-  async verifyEmail(token: string, req?: any) {
+  async verifyEmail(token: string, req?: Request) {
     const verification = await this.prisma.verificationToken.findUnique({
       where: { token },
       include: { user: true },
@@ -388,7 +394,7 @@ export class AuthService {
   }
 
   // ─── GOOGLE OAUTH ─────────────────────────────────────
-  async validateGoogleUser(googleProfile: any, req?: any): Promise<AuthResponseDto> {
+  async validateGoogleUser(googleProfile: any, req?: Request): Promise<AuthResponseDto> {
     let user: any = await this.prisma.user.findUnique({
       where: { email: googleProfile.email },
       include: {
@@ -505,7 +511,7 @@ export class AuthService {
   }
 
   // ─── HELPERS ─────────────────────────────────────────
-  private async createUserSession(userId: string, req?: any) {
+  private async createUserSession(userId: string, req?: Request) {
     // Clean expired sessions for this user
     await this.prisma.userSession.deleteMany({
       where: { userId, expiresAt: { lt: new Date() } },
@@ -529,7 +535,7 @@ export class AuthService {
     });
   }
 
-  private async logFailedAuth(email: string, req?: any, userId?: string) {
+  private async logFailedAuth(email: string, req?: Request, userId?: string) {
     await this.prisma.auditLog.create({
       data: {
         action: 'LOGIN_FAILED',
@@ -578,7 +584,7 @@ export class AuthService {
     }
   }
 
-  private async generateTokens(user: any, req?: any): Promise<AuthResponseDto> {
+  private async generateTokens(user: any, req?: Request): Promise<AuthResponseDto> {
     const permissions = user.role?.permissions?.map((rp: any) => rp.permission?.name) || [];
 
     const payload: JwtPayload = {
@@ -589,11 +595,11 @@ export class AuthService {
 
     const [accessToken, refreshToken] = await Promise.all([
       this.jwtService.signAsync(payload, {
-        secret: this.config.get<string>('jwt.secret') ?? 'fallback-secret',
+        secret: this.config.get<string>('jwt.secret')!,
         expiresIn: (this.config.get<string>('jwt.expiresIn') ?? '24h') as any,
       }),
       this.jwtService.signAsync(payload, {
-        secret: this.config.get<string>('jwt.refreshSecret') ?? 'fallback-refresh-secret',
+        secret: this.config.get<string>('jwt.refreshSecret')!,
         expiresIn: (this.config.get<string>('jwt.refreshExpiresIn') ?? '7d') as any,
       }),
     ]);

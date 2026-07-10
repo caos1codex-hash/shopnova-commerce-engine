@@ -7,20 +7,24 @@ import { GlassSidebar } from "@/components/ui/GlassSidebar";
 import { LoadingState } from "@/components/ui/LoadingState";
 
 const adminNavItems = [
-  { label: "Dashboard", href: "/admin", icon: "??" },
-  { label: "Productos", href: "/admin/products", icon: "??" },
-  { label: "Pedidos", href: "/admin/orders", icon: "??" },
-  { label: "Usuarios", href: "/admin/users", icon: "??" },
+  { label: "Dashboard", href: "/admin", icon: "📊" },
+  { label: "Productos", href: "/admin/products", icon: "📦" },
+  { label: "Pedidos", href: "/admin/orders", icon: "🛒" },
+  { label: "Usuarios", href: "/admin/users", icon: "👥" },
   { label: "Configuracion", href: "/admin/settings", icon: "⚙️" },
 ];
 
 const adminBottomItems = [
-  { label: "Volver a tienda", href: "/", icon: "??" },
+  { label: "Volver a tienda", href: "/", icon: "←" },
 ];
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
-  const { isAuthenticated, user, isLoading } = useAuthStore();
+  const { isAuthenticated, user, isLoading, hydrate } = useAuthStore();
   const router = useRouter();
+
+  useEffect(() => {
+    hydrate();
+  }, [hydrate]);
 
   useEffect(() => {
     if (!isLoading && (!isAuthenticated || (user?.role !== "ADMIN" && user?.role !== "DEVELOPER"))) {

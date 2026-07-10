@@ -28,6 +28,7 @@ export class UsersController {
   }
 
   @Get(':id')
+  @RequirePermissions('users.view')
   @ApiOperation({ summary: 'Get user by ID' })
   findOne(@Param('id') id: string) {
     return this.usersService.findOne(id);
@@ -62,18 +63,21 @@ export class UsersController {
 
   @Get(':id/audit')
   @RequirePermissions('audit.view')
+  @RequirePermissions('users.view')
   @ApiOperation({ summary: 'Get user audit history' })
   getAuditHistory(@Param('id') id: string) {
     return this.usersService.getAuditHistory(id);
   }
 
   @Get(':id/orders')
+  @RequirePermissions('users.view')
   @ApiOperation({ summary: 'Get user orders' })
   getOrders(@Param('id') id: string, @Query() pagination: PaginationDto) {
     return this.usersService.getOrders(id, pagination);
   }
 
   @Get(':id/addresses')
+  @RequirePermissions('users.view')
   @ApiOperation({ summary: 'Get user addresses' })
   getAddresses(@Param('id') id: string) {
     return this.usersService.getAddresses(id);

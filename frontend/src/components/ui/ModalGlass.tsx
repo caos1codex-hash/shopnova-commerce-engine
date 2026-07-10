@@ -1,3 +1,5 @@
+// NOTE: ModalGlass is a specialized glass-morphism variant of Modal.
+// It is kept for backward compatibility. Consider consolidating with Modal in a future refactor.
 "use client";
 
 import { useEffect, useCallback } from "react";

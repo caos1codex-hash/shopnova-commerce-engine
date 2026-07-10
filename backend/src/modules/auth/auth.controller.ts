@@ -1,6 +1,6 @@
 import {
   Controller, Post, Get, Patch, Put, UseGuards, Request, Body,
-  HttpCode, HttpStatus, Query,
+  HttpCode, HttpStatus, Query, Param,
 } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
@@ -11,6 +11,7 @@ import {
   UpdateProfileDto,
 } from './dto';
 import { Public, CurrentUser } from '../../common/decorators';
+import { Throttle } from '@nestjs/throttler';
 import { JwtAuthGuard, PermissionsGuard } from '../../common/guards';
 import { RequirePermissions } from '../../common/decorators/permissions.decorator';
 
@@ -21,6 +22,7 @@ export class AuthController {
 
   @Public()
   @Post('register')
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
   @ApiOperation({ summary: 'Register a new user' })
   async register(@Body() dto: RegisterDto, @Request() req: any) {
     return this.authService.register(dto, req);
@@ -28,6 +30,7 @@ export class AuthController {
 
   @Public()
   @Post('login')
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Login with email and password' })
   async login(@Body() dto: LoginDto, @Request() req: any) {
@@ -85,6 +88,7 @@ export class AuthController {
 
   @Public()
   @Post('forgot-password')
+  @Throttle({ default: { limit: 3, ttl: 60000 } })
   @ApiOperation({ summary: 'Request password reset email' })
   async forgotPassword(@Body() dto: ForgotPasswordDto, @Request() req: any) {
     return this.authService.forgotPassword(dto, req);
@@ -92,6 +96,7 @@ export class AuthController {
 
   @Public()
   @Post('reset-password')
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
   @ApiOperation({ summary: 'Reset password with token' })
   async resetPassword(@Body() dto: ResetPasswordDto, @Request() req: any) {
     return this.authService.resetPassword(dto, req);
@@ -145,4 +150,3 @@ export class AuthController {
   }
 }
 
-import { Param } from '@nestjs/common';

@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 interface Column<T> {
   key: string;
   label: string;
+  sortable?: boolean;
   render?: (value: any, row: T) => React.ReactNode;
   className?: string;
 }
@@ -64,17 +65,18 @@ export function DataTable<T extends Record<string, any>>({
   };
 
   return (
-    <div className="w-full overflow-x-auto">
+    <div className="w-full overflow-x-auto" role="table">
       <div className="glass rounded-xl overflow-hidden">
         {/* Header */}
         <div className="grid gap-0" style={{ gridTemplateColumns: selectable ? "40px " + columns.map(() => "1fr").join(" ") : columns.map(() => "1fr").join(" ") }}>
           {selectable && (
-            <div className="p-3 border-b border-[var(--glass-border)]">
+            <div className="p-3 border-b border-[var(--glass-border)]" role="columnheader">
               <input
                 type="checkbox"
                 checked={data.length > 0 && selected.size === data.length}
                 onChange={toggleAll}
                 className="rounded accent-[var(--accent-primary)]"
+                aria-label="Select all rows"
               />
             </div>
           )}
@@ -82,6 +84,8 @@ export function DataTable<T extends Record<string, any>>({
             <button
               key={col.key}
               onClick={() => onSort?.(col.key, sortOrder === "asc" ? "desc" : "asc")}
+              aria-sort={sortBy === col.key ? (sortOrder === "asc" ? "ascending" : "descending") : "none"}
+              role="columnheader"
               className={cn(
                 "p-3 text-left text-xs font-semibold uppercase tracking-wider",
                 "text-[var(--text-muted)] border-b border-[var(--glass-border)]",
@@ -115,6 +119,7 @@ export function DataTable<T extends Record<string, any>>({
               <div
                 key={row.id || i}
                 className="grid gap-0 hover:bg-white/[0.02] transition-colors"
+                role="row"
                 style={{ gridTemplateColumns: selectable ? "40px " + columns.map(() => "1fr").join(" ") : columns.map(() => "1fr").join(" ") }}
               >
                 {selectable && (
@@ -124,12 +129,14 @@ export function DataTable<T extends Record<string, any>>({
                       checked={selected.has(row.id)}
                       onChange={() => toggleRow(row.id)}
                       className="rounded accent-[var(--accent-primary)]"
+                      aria-label={`Select row ${i + 1}`}
                     />
                   </div>
                 )}
                 {columns.map((col) => (
                   <div
                     key={col.key}
+                    role="gridcell"
                     className={cn(
                       "p-3 text-sm border-b border-[var(--glass-border)]/50 text-[var(--text-secondary)]",
                       col.className

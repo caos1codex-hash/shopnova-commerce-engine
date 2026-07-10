@@ -62,8 +62,8 @@ export class ProductsService {
 
   async update(id: string, dto: UpdateProductDto) {
     await this.findOne(id);
-    if (dto.name) (dto as any).slug = this.generateSlug(dto.name);
-    return this.prisma.product.update({ where: { id }, data: dto as any });
+    if (dto.name) dto.slug = this.generateSlug(dto.name);
+    return this.prisma.product.update({ where: { id }, data: dto });
   }
 
   async remove(id: string) {

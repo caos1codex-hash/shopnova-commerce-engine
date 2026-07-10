@@ -4,7 +4,7 @@ import { ProductsService } from './products.service';
 import { CreateProductDto, UpdateProductDto, CreateProductImageDto } from './dto';
 import { PaginationDto } from '../../common/dto';
 import { JwtAuthGuard, RolesGuard } from '../../common/guards';
-import { Public, Roles } from '../../common/decorators';
+import { Public, Roles, RequirePermissions } from '../../common/decorators';
 import { ProductStatus } from '@prisma/client';
 
 @ApiTags('products')
@@ -39,6 +39,7 @@ export class ProductsController {
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('ADMIN', 'DEVELOPER')
+  @RequirePermissions('products.create')
   @ApiOperation({ summary: 'Create a new product' })
   create(@Body() dto: CreateProductDto) {
     return this.productsService.create(dto);
@@ -48,6 +49,7 @@ export class ProductsController {
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('ADMIN', 'DEVELOPER')
+  @RequirePermissions('products.update')
   @ApiOperation({ summary: 'Update product' })
   update(@Param('id') id: string, @Body() dto: UpdateProductDto) {
     return this.productsService.update(id, dto);
@@ -57,6 +59,7 @@ export class ProductsController {
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('ADMIN', 'DEVELOPER')
+  @RequirePermissions('products.delete')
   @ApiOperation({ summary: 'Delete product' })
   remove(@Param('id') id: string) {
     return this.productsService.remove(id);
@@ -66,6 +69,7 @@ export class ProductsController {
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('ADMIN', 'DEVELOPER')
+  @RequirePermissions('products.update')
   @ApiOperation({ summary: 'Add product image' })
   addImage(@Param('productId') productId: string, @Body() dto: CreateProductImageDto) {
     return this.productsService.addImage(productId, dto);
@@ -75,6 +79,7 @@ export class ProductsController {
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('ADMIN', 'DEVELOPER')
+  @RequirePermissions('products.update')
   @ApiOperation({ summary: 'Remove product image' })
   removeImage(@Param('imageId') imageId: string) {
     return this.productsService.removeImage(imageId);

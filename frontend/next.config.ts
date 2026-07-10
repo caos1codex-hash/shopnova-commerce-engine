@@ -3,6 +3,7 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   output: "standalone",
   images: {
+    // TODO: Restrict before production. Currently allows all HTTPS hosts for development.
     remotePatterns: [
       { protocol: "https", hostname: "**" },
     ],

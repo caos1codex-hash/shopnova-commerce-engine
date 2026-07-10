@@ -71,8 +71,9 @@ export default function AdminSettingsPage() {
       setMessage({ type: "success", text: `"${key}" actualizado correctamente` });
       setEditedValues(prev => { const n = { ...prev }; delete n[key]; return n; });
       fetchSettings();
-    } catch (err: any) {
-      setMessage({ type: "error", text: err.response?.data?.message || "Error al guardar" });
+    } catch (err: unknown) {
+      const axiosErr = err as { response?: { data?: { message?: string } } };
+      setMessage({ type: "error", text: axiosErr.response?.data?.message || "Error al guardar" });
     } finally {
       setSaving(false);
     }
@@ -88,7 +89,7 @@ export default function AdminSettingsPage() {
       setMessage({ type: "success", text: `${items.length} configuraciones actualizadas` });
       setEditedValues({});
       fetchSettings();
-    } catch (err: any) {
+    } catch (err: unknown) {
       setMessage({ type: "error", text: "Error al guardar configuraciones" });
     } finally {
       setSaving(false);

@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Query, UseGuards, Req } from '@nestjs/common';
+import { Controller, Get, Post, Body, Query, UseGuards, Req, Param } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 import { AuditService } from './audit.service';
 import { QueryAuditLogDto, CreateAuditLogDto } from './dto';
@@ -49,5 +49,3 @@ export class AuditController {
     });
   }
 }
-
-import { Param } from '@nestjs/common';

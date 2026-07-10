@@ -23,6 +23,12 @@ export class HttpExceptionFilter implements ExceptionFilter {
       this.logger.error(exception.message, exception.stack);
     }
 
+    // In production, sanitize error details for non-4xx statuses
+    if (process.env.NODE_ENV === 'production' && status >= 500) {
+      message = 'An unexpected error occurred. Please try again later.';
+      error = 'Internal Server Error';
+    }
+
     response.status(status).json({
       success: false,
       statusCode: status,

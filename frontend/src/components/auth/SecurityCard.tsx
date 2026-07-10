@@ -1,6 +1,6 @@
 "use client";
 
-import { GlassCard, GlassButton, LoadingState } from "@/components/ui";
+import { GlassCard, GlassButton } from "@/components/ui";
 import { useState } from "react";
 import api from "@/lib/api";
 
@@ -26,8 +26,9 @@ export function SecurityCard() {
       await api.post("/auth/change-password", { currentPassword: current, newPassword: newPass });
       setMessage({ type: "success", text: "Contrasena cambiada. Inicia sesion de nuevo." });
       form.reset();
-    } catch (err: any) {
-      setMessage({ type: "error", text: err.response?.data?.message || "Error al cambiar contrasena" });
+    } catch (err: unknown) {
+      const axiosErr = err as { response?: { data?: { message?: string } } };
+      setMessage({ type: "error", text: axiosErr.response?.data?.message || "Error al cambiar contrasena" });
     } finally {
       setLoading(false);
     }

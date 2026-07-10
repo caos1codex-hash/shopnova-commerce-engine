@@ -29,8 +29,9 @@ export default function LoginPage() {
       if (data.user.role === "DEVELOPER") router.push("/developer");
       else if (data.user.role === "ADMIN") router.push("/admin");
       else router.push("/");
-    } catch (err: any) {
-      setError(err.response?.data?.message || "Error al iniciar sesion");
+    } catch (err: unknown) {
+      const axiosErr = err as { response?: { data?: { message?: string } } };
+      setError(axiosErr.response?.data?.message || "Error al iniciar sesion");
     } finally {
       setLoading(false);
     }

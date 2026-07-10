@@ -4,7 +4,7 @@ import { OrdersService } from './orders.service';
 import { CreateOrderDto, UpdateOrderStatusDto } from './dto';
 import { PaginationDto } from '../../common/dto';
 import { JwtAuthGuard, RolesGuard } from '../../common/guards';
-import { CurrentUser, Roles } from '../../common/decorators';
+import { CurrentUser, Roles, RequirePermissions } from '../../common/decorators';
 
 @ApiTags('orders')
 @ApiBearerAuth()
@@ -28,8 +28,8 @@ export class OrdersController {
 
   @Get(':orderNumber')
   @ApiOperation({ summary: 'Get order by order number' })
-  findOne(@Param('orderNumber') orderNumber: string) {
-    return this.ordersService.findOne(orderNumber);
+  findOne(@Param('orderNumber') orderNumber: string, @CurrentUser('id') userId: string, @CurrentUser('role') userRole: string) {
+    return this.ordersService.findOne(orderNumber, userId, userRole);
   }
 
   @Post()
@@ -40,6 +40,7 @@ export class OrdersController {
 
   @Patch(':orderNumber/status')
   @Roles('ADMIN', 'DEVELOPER')
+  @RequirePermissions('orders.update_status')
   @ApiOperation({ summary: 'Update order status' })
   updateStatus(@Param('orderNumber') orderNumber: string, @Body() dto: UpdateOrderStatusDto) {
     return this.ordersService.updateStatus(orderNumber, dto);

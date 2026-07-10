@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException, ForbiddenException } from '@nestjs/common';
 import { PrismaService } from '../../common/prisma/prisma.service';
 import { CreateOrderDto, UpdateOrderStatusDto } from './dto';
 import { PaginationDto } from '../../common/dto';
@@ -8,11 +8,15 @@ import { OrderStatus, PaymentStatus } from '@prisma/client';
 export class OrdersService {
   constructor(private prisma: PrismaService) {}
 
-  private async generateOrderNumber(): Promise<string> {
-    const count = await this.prisma.order.count();
-    const date = new Date();
+  private async generateOrderNumber(prismaClient: any): Promise<string> {
     const prefix = 'SN';
-    const dateStr = `${date.getFullYear()}${String(date.getMonth() + 1).padStart(2, '0')}${String(date.getDate()).padStart(2, '0')}`;
+    const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+    // Use a counter within the transaction
+    const count = await prismaClient.order.count({
+      where: {
+        orderNumber: { startsWith: `${prefix}-${dateStr}` },
+      },
+    });
     const seq = String(count + 1).padStart(6, '0');
     return `${prefix}-${dateStr}-${seq}`;
   }
@@ -21,6 +25,7 @@ export class OrdersService {
     return this.prisma.$transaction(async (tx) => {
       let subtotal = 0;
       const orderItems = [];
+      let orderCurrency = 'USD';
 
       for (const item of dto.items) {
         const product = await tx.product.findUnique({ where: { id: item.productId } });
@@ -37,6 +42,11 @@ export class OrdersService {
 
         const totalPrice = Number(unitPrice) * item.quantity;
         subtotal += totalPrice;
+
+        // Use product's currency or fall back to USD
+        if (product.currency) {
+          orderCurrency = product.currency;
+        }
 
         orderItems.push({
           quantity: item.quantity,
@@ -62,13 +72,13 @@ export class OrdersService {
 
       const order = await tx.order.create({
         data: {
-          orderNumber: await this.generateOrderNumber(),
+          orderNumber: await this.generateOrderNumber(tx),
           status: OrderStatus.PENDING,
           subtotal,
           taxAmount,
           shippingAmount,
           totalAmount,
-          currency: 'USD',
+          currency: orderCurrency,
           notes: dto.notes,
           userId,
           addressId: dto.addressId,
@@ -111,12 +121,33 @@ export class OrdersService {
     return { data, meta: { page, limit, total, totalPages: Math.ceil(total / (limit ?? 20)) } };
   }
 
-  async findOne(orderNumber: string) {
+  async findOne(orderNumber: string, userId?: string, userRole?: string) {
     const order = await this.prisma.order.findUnique({
       where: { orderNumber },
-      include: { orderItems: true, payments: true, address: true, user: { select: { id: true, firstName: true, lastName: true, email: true } } },
+      include: {
+        orderItems: true,
+        payments: {
+          select: {
+            id: true,
+            amount: true,
+            currency: true,
+            status: true,
+            paymentMethod: true,
+            createdAt: true,
+            // Exclude sensitive fields like providerTransactionId, rawResponse, etc.
+          },
+        },
+        address: true,
+        user: { select: { id: true, firstName: true, lastName: true, email: true } },
+      },
     });
     if (!order) throw new NotFoundException('Order not found');
+
+    // IDOR protection: non-admin users can only see their own orders
+    if (userRole !== 'ADMIN' && userRole !== 'DEVELOPER' && order.userId !== userId) {
+      throw new ForbiddenException('You do not have access to this order');
+    }
+
     return order;
   }
 
