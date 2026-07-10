@@ -157,6 +157,7 @@ model User {
   reviews       Review[]
   auditLogs     AuditLog[]
   systemLogs    SystemLog[]
+  importJobs    ImportJob[]
   sessions      UserSession[]
   verificationTokens VerificationToken[]
   passwordResetTokens PasswordResetToken[]
@@ -227,6 +228,7 @@ model Category {
   parent      Category?  @relation("CategoryHierarchy", fields: [parentId], references: [id])
   children    Category[] @relation("CategoryHierarchy")
   products    Product[]
+  categoryMappings CategoryMapping[]
   createdAt   DateTime   @default(now()) @map("created_at")
   updatedAt   DateTime   @updatedAt @map("updated_at")
   @@index([parentId])
@@ -625,4 +627,154 @@ model ShippingMethod {
   createdAt   DateTime @default(now()) @map("created_at")
   updatedAt   DateTime @updatedAt @map("updated_at")
   @@map("shipping_methods")
+}
+
+// ============================================================
+// PRODUCT IMPORT ENGINE (Sprint 2.2)
+// ============================================================
+
+enum ImportJobStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+  CANCELLED
+  PARTIAL
+}
+
+enum ImportItemStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+  SKIPPED
+  RETRY
+}
+
+enum ImportAction {
+  CREATE
+  UPDATE
+  SKIP
+  ARCHIVE
+  ERROR
+}
+
+enum SyncType {
+  FULL
+  INCREMENTAL
+}
+
+model ImportJob {
+  id              String          @id @default(uuid())
+  name            String
+  provider        String
+  providerId      String?         @map("provider_id")
+  integrationId   String?         @map("integration_id")
+  status          ImportJobStatus @default(PENDING)
+  syncType        SyncType        @default(INCREMENTAL)
+  dryRun          Boolean         @default(false) @map("dry_run")
+
+  totalItems      Int             @default(0) @map("total_items")
+  processedItems  Int             @default(0) @map("processed_items")
+  successCount    Int             @default(0) @map("success_count")
+  failedCount     Int             @default(0) @map("failed_count")
+  skippedCount    Int             @default(0) @map("skipped_count")
+  updateCount     Int             @default(0) @map("update_count")
+
+  startedAt       DateTime?       @map("started_at")
+  completedAt     DateTime?       @map("completed_at")
+  estimatedEndAt  DateTime?       @map("estimated_end_at")
+
+  config          Json            @default("{}")
+  errors          Json            @default("[]")
+  stats           Json            @default("{}")
+
+  userId          String          @map("user_id")
+  user            User            @relation(fields: [userId], references: [id])
+  items           ImportJobItem[]
+  logs            ImportLog[]
+
+  createdAt       DateTime        @default(now()) @map("created_at")
+  updatedAt       DateTime        @updatedAt @map("updated_at")
+
+  @@index([provider])
+  @@index([status])
+  @@index([userId])
+  @@index([createdAt])
+  @@map("import_jobs")
+}
+
+model ImportJobItem {
+  id               String           @id @default(uuid())
+  jobId            String           @map("job_id")
+  job              ImportJob        @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  externalId       String?          @map("external_id")
+  action           ImportAction     @default(SKIP)
+  status           ImportItemStatus @default(PENDING)
+
+  productName      String?          @map("product_name")
+  productSku       String?          @map("product_sku")
+  productId        String?          @map("product_id")
+
+  rawData          Json?            @map("raw_data")
+  mappedData       Json?            @map("mapped_data")
+  validationResult Json?            @map("validation_result")
+  errors           Json             @default("[]")
+  warnings         Json             @default("[]")
+  metadata         Json             @default("{}")
+
+  step             String?          @default("pending")
+  processingTimeMs Int?             @map("processing_time_ms")
+  retryCount       Int              @default(0) @map("retry_count")
+  maxRetries       Int              @default(3) @map("max_retries")
+
+  startedAt        DateTime?        @map("started_at")
+  completedAt      DateTime?        @map("completed_at")
+
+  createdAt        DateTime         @default(now()) @map("created_at")
+  updatedAt        DateTime         @updatedAt @map("updated_at")
+
+  @@index([jobId])
+  @@index([status])
+  @@index([externalId])
+  @@index([productId])
+  @@map("import_job_items")
+}
+
+model CategoryMapping {
+  id            String    @id @default(uuid())
+  provider      String
+  externalId    String    @map("external_id")
+  externalName  String    @map("external_name")
+  categoryId    String?   @map("category_id")
+  category      Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  mappingType   String    @default("manual") @map("mapping_type")
+  priority      Int       @default(0)
+  isActive      Boolean   @default(true) @map("is_active")
+  metadata      Json      @default("{}")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+  @@unique([provider, externalId])
+  @@index([provider])
+  @@index([categoryId])
+  @@map("category_mappings")
+}
+
+model ImportLog {
+  id          String     @id @default(uuid())
+  jobId       String     @map("job_id")
+  job         ImportJob  @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  level       LogType    @default(INFO)
+  action      String
+  message     String
+  itemId      String?    @map("item_id")
+  step        String?
+  metadata    Json?      @default("{}")
+  durationMs  Int?       @map("duration_ms")
+  createdAt   DateTime   @default(now()) @map("created_at")
+  @@index([jobId])
+  @@index([level])
+  @@index([createdAt])
+  @@map("import_logs")
 }

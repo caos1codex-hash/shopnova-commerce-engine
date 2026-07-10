@@ -15,6 +15,7 @@ import { HealthModule } from './modules/health/health.module';
 import { RbacModule } from './modules/rbac/rbac.module';
 import { AuditModule } from './modules/audit/audit.module';
 import { SystemLogsModule } from './modules/system-logs/system-logs.module';
+import { ProductImportModule } from './modules/product-import/product-import.module';
 
 @Module({
   imports: [
@@ -33,6 +34,7 @@ import { SystemLogsModule } from './modules/system-logs/system-logs.module';
     RbacModule,
     AuditModule,
     SystemLogsModule,
+    ProductImportModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },

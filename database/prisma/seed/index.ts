@@ -42,6 +42,11 @@ const PERMISSIONS = [
   // Integrations
   { name: "integrations.view", description: "View integrations", module: "integrations" },
   { name: "integrations.manage", description: "Manage integrations", module: "integrations" },
+  // eBay SDK (Sprint 2.1)
+  { name: "integrations.ebay.browse", description: "eBay Browse API access", module: "integrations" },
+  { name: "integrations.ebay.inventory", description: "eBay Inventory API access", module: "integrations" },
+  { name: "integrations.ebay.orders", description: "eBay Fulfillment API access", module: "integrations" },
+  { name: "integrations.ebay.analytics", description: "eBay Analytics API access", module: "integrations" },
   // Analytics
   { name: "analytics.view", description: "View analytics", module: "analytics" },
   // Roles & Permissions
@@ -61,6 +66,10 @@ const PERMISSIONS = [
   { name: "system.backup", description: "Database backup", module: "system" },
   { name: "system.cache", description: "Cache management", module: "system" },
   { name: "system.diagnostics", description: "System diagnostics", module: "system" },
+  // Product Import (Sprint 2.2)
+  { name: "import.view", description: "View import jobs and history", module: "import" },
+  { name: "import.create", description: "Create and run import jobs", module: "import" },
+  { name: "import.manage", description: "Manage imports, mappings, and queue", module: "import" },
 ];
 
 // ============================================================
@@ -83,6 +92,7 @@ const ROLE_PERMISSIONS: Record<string, string[]> = {
     "integrations.view", "integrations.manage",
     "analytics.view",
     "audit.view",
+    "import.view", "import.create", "import.manage",
   ],
   DEVELOPER: [
     "products.view", "products.create", "products.update", "products.delete", "products.manage_images",
@@ -92,11 +102,13 @@ const ROLE_PERMISSIONS: Record<string, string[]> = {
     "cart.manage_own", "reviews.manage_all",
     "settings.view", "settings.update", "settings.manage",
     "integrations.view", "integrations.manage",
+    "integrations.ebay.browse", "integrations.ebay.inventory", "integrations.ebay.orders", "integrations.ebay.analytics",
     "analytics.view",
     "roles.view", "roles.manage", "permissions.view", "permissions.manage",
     "audit.view", "audit.export",
     "system.dashboard", "system.logs", "system.logs_clear", "system.config",
     "system.maintenance", "system.backup", "system.cache", "system.diagnostics",
+    "import.view", "import.create", "import.manage",
   ],
 };
 
@@ -138,6 +150,12 @@ const SETTINGS: Array<{
   // INTEGRATIONS
   { key: "ebay_sandbox_mode", value: "true", type: SettingType.BOOLEAN, group: "integrations", label: "eBay Modo Sandbox" },
   { key: "google_oauth_enabled", value: "false", type: SettingType.BOOLEAN, group: "integrations", label: "Google OAuth habilitado" },
+  // IMPORT ENGINE (Sprint 2.2)
+  { key: "import_batch_size", value: "50", type: SettingType.NUMBER, group: "integrations", label: "Tamaño de lote de importación" },
+  { key: "import_max_retries", value: "3", type: SettingType.NUMBER, group: "integrations", label: "Reintentos máximos por item" },
+  { key: "import_default_margin", value: "20", type: SettingType.NUMBER, group: "integrations", label: "Margen de importación por defecto (%)" },
+  { key: "import_download_images", value: "false", type: SettingType.BOOLEAN, group: "integrations", label: "Descargar imágenes durante importación" },
+  { key: "import_detect_duplicates", value: "true", type: SettingType.BOOLEAN, group: "integrations", label: "Detectar productos duplicados" },
 
   // APPEARANCE
   { key: "theme_mode", value: "dark", type: SettingType.SELECT, group: "appearance", label: "Modo de tema", isPublic: true, metadata: { options: ["dark", "light", "auto"] } },

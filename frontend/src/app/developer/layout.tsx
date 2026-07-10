@@ -9,8 +9,9 @@ import { LoadingState } from "@/components/ui/LoadingState";
 const devNavItems = [
   { label: "Dashboard", href: "/developer", icon: "📊" },
   { label: "Sistema", href: "/developer/system", icon: "🖥️" },
-  { label: "Logs", href: "/developer/audit", icon: "📋" },
   { label: "Auditoria", href: "/developer/audit", icon: "🔍" },
+  { label: "eBay Playground", href: "/developer/playground", icon: "🔌" },
+  { label: "Import Engine", href: "/developer/import", icon: "📦" },
   { label: "Config Avanzada", href: "/developer/config", icon: "⚙️" },
   { label: "Mantenimiento", href: "/developer/maintenance", icon: "🔧" },
 ];

@@ -9,6 +9,7 @@ import { LoadingState } from "@/components/ui/LoadingState";
 const adminNavItems = [
   { label: "Dashboard", href: "/admin", icon: "📊" },
   { label: "Productos", href: "/admin/products", icon: "📦" },
+  { label: "Importar", href: "/admin/import", icon: "📥" },
   { label: "Pedidos", href: "/admin/orders", icon: "🛒" },
   { label: "Usuarios", href: "/admin/users", icon: "👥" },
   { label: "Configuracion", href: "/admin/settings", icon: "⚙️" },
